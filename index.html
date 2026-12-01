@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEBAK HEWAN & TUMBUHAN</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#0f172a;color:white;text-align:center;padding:20px}
+.card{max-width:480px;margin:auto;background:#1e293b;padding:20px;border-radius:20px}
+h1{color:#4ade80;font-size:24px;margin:5px 0}
+p{color:#cbd5e1}
+.top{display:flex;justify-content:space-between;margin-bottom:10px}
+#timer{font-size:32px;font-weight:bold;color:#facc15}
+#emoji{font-size:90px;margin:15px 0}
+#hint{background:#334155;padding:12px;border-radius:10px;margin:10px 0}
+input{width:100%;padding:14px;border-radius:10px;border:none;font-size:18px;text-align:center}
+button{width:100%;padding:14px;margin-top:10px;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer}
+.btn-tebak{background:#22c55e;color:white}
+.btn-hint{background:#f59e0b;color:black}
+.btn-next{background:#3b82f6;color:white}
+#hasil{font-size:18px;font-weight:bold;margin-top:15px;min-height:28px}
+.betul{color:#4ade80}
+.salah{color:#f87171}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🌿 TEBAK HEWAN & TUMBUHAN 🐾</h1>
+<p>Karya barudak MPKL - Tebak, Menang, Gaskan!</p>
+<div class="top">
+<span>SKOR: <b id="skor">0</b></span>
+<span>SOAL: <b id="nomor">1</b>/10</span>
+</div>
+<div id="timer">30</div>
+<div id="emoji">❓</div>
+<div id="hint">Petunjuk: ???</div>
+<input id="jawaban" placeholder="Ketik jawaban lu di sini...">
+<button class="btn-tebak" onclick="cek()">TEBAK!</button>
+<button class="btn-hint" onclick="kasihHint()">💡 MINTA PETUNJUK (-5 Poin)</button>
+<button class="btn-next" onclick="soalBerikutnya()">▶️ SOAL BERIKUTNYA</button>
+<div id="hasil"></div>
+</div>
+
+<script>
+let data=[
+{emoji:"🐘",jawab:"gajah",hint:"Hewan besar, ada belalainya"},
+{emoji:"🐅",jawab:"harimau",hint:"Kucing gede, belang-belang"},
+{emoji:"🐒",jawab:"monyet",hint:"Suka makan pisang, suka manjat"},
+{emoji:"🐢",jawab:"kura kura",hint:"Jalannya lambat, bawa rumah"},
+{emoji:"🦁",jawab:"singa",hint:"Raja hutan, rambutnya gondrong"},
+{emoji:"🌵",jawab:"kaktus",hint:"Tumbuhan berduri, hidup di gurun"},
+{emoji:"🌹",jawab:"mawar",hint:"Bunga merah, simbol cinta"},
+{emoji:"🍌",jawab:"pisang",hint:"Buah kuning, makanan monyet"},
+{emoji:"🐊",jawab:"buaya",hint:"Hewan di sungai, mulutnya gede"},
+{emoji:"🦒",jawab:"jerapah",hint:"Lehernya paling panjang"}
+];
+
+let dipakai=[];
+let idx, skor=0, sisa=30, interval=null, sudahBenar=false;
+
+pilihSoalBaru();
+
+function pilihSoalBaru(){
+if(dipakai.length>=data.length) dipakai=[];
+do{idx=Math.floor(Math.random()*data.length);}
+while(dipakai.includes(idx));
+dipakai.push(idx);
+
+sisa=30; sudahBenar=false;
+document.getElementById("emoji").innerText=data[idx].emoji;
+document.getElementById("hint").innerText="Petunjuk: ???";
+document.getElementById("jawaban").value="";
+document.getElementById("hasil").innerText="";
+document.getElementById("nomor").innerText=dipakai.length;
+
+if(interval) clearInterval(interval);
+interval=setInterval(function(){
+  sisa--;
+  document.getElementById("timer").innerText=sisa;
+  if(sisa<=0){
+    clearInterval(interval);
+    document.getElementById("hasil").innerHTML="<span class='salah'>⏰ Waktu habis! Jawab: "+data[idx].jawab+"</span>";
+  }
+},1000);
+}
+
+function cek(){
+if(sudahBenar){
+  document.getElementById("hasil").innerHTML="<span class='betul'>✅ Udah benar! Klik Soal Berikutnya!</span>";
+  return;
+}
+let j=document.getElementById("jawaban").value.toLowerCase().trim().replace(/-/g," ").replace(/\s+/g,"");
+let kunci=data[idx].jawab.replace(/\s+/g,"");
+if(j===kunci){
+  sudahBenar=true; skor+=20;
+  document.getElementById("skor").innerText=skor;
+  document.getElementById("hasil").innerHTML="<span class='betul'>✅ BETUL! +20 POIN!</span>";
+  clearInterval(interval);
+}else{
+  document.getElementById("hasil").innerHTML="<span class='salah'>❌ SALAH! Coba lagi!</span>";
+}
+}
+
+function kasihHint(){
+if(skor>=5){
+  skor-=5; document.getElementById("skor").innerText=skor;
+  document.getElementById("hint").innerText="💡 Petunjuk: "+data[idx].hint;
+}
+}
+
+function soalBerikutnya(){
+clearInterval(interval);
+pilihSoalBaru();
+}
+</script>
+</body>
+</html>
